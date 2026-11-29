@@ -70,6 +70,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0b14;color:#f2ead8;
   <button class="btn alt" id="mCont">Devam et</button>
   <button class="btn" id="mStages" style="background:#2e86de;box-shadow:0 4px 0 #15111f">⚔ Maceralar · 100 bölüm</button>
   <button class="btn alt" id="mShop">🛒 Mağaza</button>
+  <div style="display:flex;gap:8px;width:100%"><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.tabloAc()">🏆 Sıralama</button><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.geriBildirim()">💬 Görüş</button></div>
   <p style="font-size:12px;color:#8a7fa6;text-align:left;margin-top:14px">
   ◀ ▶ yürü · ⤒ zıpla · ▲ ▼ merdiven, sandık, tüccar<br>✊ vur (silahsızken düşmanı ARKADAN yumrukla!)<br>🔥 ateş topu · ⚡ şimşek · 🧪 iksir · ≡ menü<br>Klavye: ok tuşları, Z zıpla, X vur, C ateş, V şimşek, B iksir</p>
 </div></div>
@@ -773,7 +774,7 @@ function startStage(n){ audio(); n=Math.max(1,Math.min(META.N,n)); STAGE=n; selS
   try{ const iv=JSON.parse(localStorage.getItem("uyanan.inv")||"null"); if(iv){ ST.potions=Math.max(ST.potions,iv.potions|0); ST.fire=iv.fire|0; ST.zap=iv.zap|0; } }catch{} ST.potions+=META.lv("start");
   ["#menu","#stEnd","#end","#pause","#shop"].forEach(q=>$(q).classList.add("hidden")); P=null; room=null; dialog=null; enterRoom("0,0",24,108,false); mode="play"; fit();
   setTimeout(()=>say(n%10===0?"Bölüm "+n+": Kara Pençe seni bekliyor!":"Bölüm "+n+": çıkış bayrağını bul!"),600); }
-function stageWin(){ if(mode!=="play") return; mode="end"; const lost=ST.lost||0, stars=lost<=2?3:lost<=6?2:1, bonus=20+STAGE*2+stars*5; stageSync(); META.add(bonus); META.done(STAGE,stars); S.item(); selStage=Math.min(META.N,STAGE+1); refreshMenu();
+function stageWin(){ if(mode!=="play") return; mode="end"; const lost=ST.lost||0, stars=lost<=2?3:lost<=6?2:1, bonus=Math.round((20+STAGE*2+stars*5)*BGc()); stageSync(); META.add(bonus); META.done(STAGE,stars); BGs(bonus,STAGE); S.item(); selStage=Math.min(META.N,STAGE+1); refreshMenu();
   $("#stSub").textContent="BÖLÜM "+STAGE+" · "+STAGE_NAMES[Math.floor((STAGE-1)/10)].toUpperCase();
   $("#stTitle").textContent=STAGE%10===0?"BOSS YENİLDİ":"ÇIKIŞ BULUNDU";
   $("#stTxt").innerHTML="<span style='font-size:26px;letter-spacing:5px;color:#ffd166'>"+"★".repeat(stars)+"☆".repeat(3-stars)+"</span><br>Alınan hasar: <b>"+lost+"</b><br>Bölüm bonusu: <b>🪙 "+bonus+"</b> · Toplam altının: 🪙 "+META.coins;
@@ -807,6 +808,7 @@ applyUpgrades(); refreshMenu(); requestAnimationFrame(loop);
 <!-- TEST SÜRÜMÜ (2026-11-30): ayrı veritabanı (test/), gerçek veriye dokunmaz -->
 <div id="testBandi" style="position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482000;pointer-events:none;background:#f59e0b;color:#1a1200;font:800 10px/1 system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:999px;opacity:.92">TEST SÜRÜMÜ</div>
 <!-- Ortak bağlantı (Admin Paneli Adım 1): giriş ekranı, ortak hesap (Puan Tablosu/SAHA ile aynı), çevrim içi kaydı -->
+<script>window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
 <script src="https://azataslan065-png.github.io/futbol-ligi/ortak/baglanti.js" charset="utf-8" data-uygulama="uyanan-savasci" data-ad="Uyanan Savaşçı" data-logo="app-icon-192.png" data-renk="#dc2626" data-surum="2026-11-30-A" defer></script>
 </body>
 </html>

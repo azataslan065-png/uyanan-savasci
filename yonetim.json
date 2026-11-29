@@ -1,0 +1,76 @@
+{
+  "surum": 1,
+  "uygulama": "uyanan-savasci",
+  "bolumler": [
+    {
+      "baslik": "Kahraman",
+      "alanlar": [
+        {
+          "anahtar": "canSayisi",
+          "ad": "Can sayısı",
+          "tur": "sayi",
+          "min": 1,
+          "max": 20,
+          "varsayilan": 8,
+          "aciklama": "Mağazadan alınan kalpler bunun üstüne eklenir."
+        },
+        {
+          "anahtar": "dusmanGucu",
+          "ad": "Düşman gücü",
+          "tur": "sayi",
+          "min": 0.5,
+          "max": 3,
+          "varsayilan": 1,
+          "aciklama": "Düşmanların verdiği hasar bununla çarpılır (en az 1)."
+        },
+        {
+          "anahtar": "baslangicAtes",
+          "ad": "Başlangıç ateş topu",
+          "tur": "sayi",
+          "min": 0,
+          "max": 30,
+          "varsayilan": 0
+        },
+        {
+          "anahtar": "baslangicSimsek",
+          "ad": "Başlangıç şimşek",
+          "tur": "sayi",
+          "min": 0,
+          "max": 10,
+          "varsayilan": 0
+        },
+        {
+          "anahtar": "baslangicIksir",
+          "ad": "Başlangıç iksiri",
+          "tur": "sayi",
+          "min": 0,
+          "max": 20,
+          "varsayilan": 1
+        }
+      ]
+    },
+    {
+      "baslik": "Mağaza ve bölümler",
+      "alanlar": [
+        {
+          "anahtar": "fiyatCarpani",
+          "ad": "Mağaza fiyat çarpanı",
+          "tur": "sayi",
+          "min": 0.25,
+          "max": 3,
+          "varsayilan": 1,
+          "aciklama": "Hem oyun içi tüccar hem ana mağaza. 0,5 = yarı fiyat."
+        },
+        {
+          "anahtar": "acikSeviye",
+          "ad": "Herkese açık bölüm",
+          "tur": "sayi",
+          "min": 1,
+          "max": 100,
+          "varsayilan": 1,
+          "aciklama": "Maceralarda bu bölüme kadar hepsi herkese açık olur."
+        }
+      ]
+    }
+  ]
+}

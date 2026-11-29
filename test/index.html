@@ -151,12 +151,12 @@ window.createMeta=function(cfg){
   const $h2=ov.querySelector("h2"), $coin=ov.querySelector(".mt-coin"), $body=ov.querySelector(".mt-body"), $foot=ov.querySelector(".mt-foot");
   let view="", onPick=null, onClose=null;
   const api={
-    get coins(){ return S.coins; }, get max(){ return S.max; }, N,
+    get coins(){ return S.coins; }, get max(){ return Math.max(S.max,(window.AY?Math.min(N,Math.max(1,Math.round(AY("acikSeviye",1)))):1)); }, N,
     add(n){ S.coins=Math.max(0,S.coins+Math.round(n)); save(); },
     stars(l){ return S.stars[l]||0; },
     done(level,stars){ S.stars[level]=Math.max(S.stars[level]||0,stars||1); if(level>=S.max&&level<N) S.max=level+1; save(); },
     lv(id){ return S.own[id]||0; }, has(id){ return (S.own[id]||0)>0; },
-    price(it){ return Math.round(it.fiyat*Math.pow(it.kat||1.7,S.own[it.id]||0)); },
+    price(it){ return Math.max(1,Math.round(it.fiyat*Math.pow(it.kat||1.7,S.own[it.id]||0)*(window.AY?AY("fiyatCarpani",1):1))); },
     buy(id){ const it=cfg.shop.find(x=>x.id===id); if(!it) return false; const l=S.own[id]||0, mx=it.max||1; if(l>=mx) return false; const p=api.price(it); if(S.coins<p) return false; S.coins-=p; S.own[id]=l+1; save(); if(api.onBuy) api.onBuy(id); return true; },
     isOpen(){ return !ov.classList.contains("mt-hide"); },
     close(){ if(!api.isOpen()) return; ov.classList.add("mt-hide"); view=""; const f=onClose; onClose=null; if(f) f(); },
@@ -173,7 +173,7 @@ window.createMeta=function(cfg){
         const h=document.createElement("div"); h.className="mt-grp"; h.textContent=(cfg.groupName?cfg.groupName(g):("Bölüm "+(g+1))); $body.appendChild(h);
         const grid=document.createElement("div"); grid.className="mt-grid"; $body.appendChild(grid);
         for(let i=g*per+1;i<=Math.min(N,(g+1)*per);i++){
-          const b=document.createElement("button"); b.className="mt-lv"; const open=i<=S.max, st=S.stars[i]||0;
+          const b=document.createElement("button"); b.className="mt-lv"; const open=i<=Math.max(S.max,(window.AY?Math.min(N,Math.max(1,Math.round(AY("acikSeviye",1)))):1)), st=S.stars[i]||0;
           if(!open) b.classList.add("mt-lock"); else if(st) b.classList.add("mt-ok"); if(i===cur) b.classList.add("mt-cur");
           b.innerHTML=(open?i:"🔒")+"<small>"+(st?"★".repeat(st):"")+"</small>";
           if(open) b.onclick=()=>{ const f=onPick; ov.classList.add("mt-hide"); view=""; onClose=null; if(f) f(i); };
@@ -437,7 +437,8 @@ const merch=spr(["....h.....","...hhh....","..hhhhh...",".hhyhhhh..","..ssssss..
 
 /* ================== KAYIT ================== */
 const SAVE_KEY="uyanan.kayit.v1";
-function newState(){ return {room:"0,0",x:24,y:108,hp:8+META.lv("heart"),maxHp:8+META.lv("heart"),lost:0,coins:0,potions:1,fire:0,zap:0,sword:false,taken:{},killed:{},talked:{},cp:{room:"0,0",x:24,y:108},boughtHeart:false,start:Date.now(),deaths:0,won:false}; }
+const AYS=(k,d,a,b)=>window.AY?Math.max(a,Math.min(b,Math.round(AY(k,d)))):d;   // yönetici ayarları (Admin Paneli > Merkez > Oyun ayarları)
+function newState(){ return {room:"0,0",x:24,y:108,hp:AYS("canSayisi",8,1,20)+META.lv("heart"),maxHp:AYS("canSayisi",8,1,20)+META.lv("heart"),lost:0,coins:0,potions:AYS("baslangicIksir",1,0,20),fire:AYS("baslangicAtes",0,0,30),zap:AYS("baslangicSimsek",0,0,10),sword:false,taken:{},killed:{},talked:{},cp:{room:"0,0",x:24,y:108},boughtHeart:false,start:Date.now(),deaths:0,won:false}; }
 let ST=null;
 function save(){ if(STAGE) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(ST)); }catch{} }
 function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)); }catch{ return null; } }
@@ -586,7 +587,7 @@ function damage(e,n,dir){ e.hp-=n; e.hit=.2; e.x+=dir*4; S.hit(); burst(e.x,e.y-
     if(e.k!=="boss"){ const n=e.k==="skel"?4:e.k==="gob"?3:2; for(let i=0;i<n;i++) ents.push({k:"coin",x:e.x+(i-1)*6,y:e.y-6,vy:-60-i*20,drop:true}); }
     else bossDown(e); } }
 function burst(x,y,c,n){ for(let i=0;i<n;i++) parts.push({x,y,vx:(Math.random()-.5)*90,vy:-Math.random()*90,t:.4+Math.random()*.3,c}); }
-function hurt(n,dir){ if(P.inv>0||P.dead>0) return; ST.hp-=n; ST.lost=(ST.lost||0)+n; P.inv=1.2+.35*META.lv("armor"); P.vy=-140; P.vx=0; P.x+=(dir||-P.face)*8; S.hurt(); shake=.25;
+function hurt(n,dir){ if(P.inv>0||P.dead>0) return; n=Math.max(1,Math.round(n*(window.AY?Math.max(.5,Math.min(3,AY("dusmanGucu",1))):1))); ST.hp-=n; ST.lost=(ST.lost||0)+n; P.inv=1.2+.35*META.lv("armor"); P.vy=-140; P.vx=0; P.x+=(dir||-P.face)*8; S.hurt(); shake=.25;
   if(ST.hp<=0){ ST.hp=0; P.dead=1.4; ST.deaths++; S.die(); } }
 function hazard(t){ if(P.inv>0&&P.dead<=0){ /* yine de geri al */ } ST.hp-=1; ST.lost=(ST.lost||0)+1; S.hurt(); shake=.3; say(t);
   if(ST.hp<=0){ ST.hp=0; P.dead=1.4; ST.deaths++; S.die(); return; } P.x=entry.x; P.y=entry.y; P.vx=P.vy=0; P.inv=1.2; P.climb=false; }
@@ -641,8 +642,8 @@ const SHOP=[{id:"potion",ad:"Şifa iksiri",ac:"Canını tamamen doldurur. 🧪",
 function openShop(){ mode="shop"; renderShop(); $("#shop").classList.remove("hidden"); }
 function renderShop(){ const l=$("#shopList"); l.innerHTML=""; $("#shopTxt").textContent=`"Yolun uzun evlat." · Altının: ${ST.coins}`;
   SHOP.forEach(it=>{ const d=document.createElement("div"); d.className="shopItem"; const t=document.createElement("div"); t.innerHTML=`<b>${it.ad}</b><br>${it.ac}`; const b=document.createElement("button");
-    const sold=it.id==="heart"&&ST.boughtHeart; b.textContent=sold?"Alındı":it.fiyat+" altın"; b.disabled=sold||ST.coins<it.fiyat;
-    b.onclick=()=>{ ST.coins-=it.fiyat; it.al(); S.item(); save(); renderShop(); }; d.append(t,b); l.append(d); }); }
+    const sold=it.id==="heart"&&ST.boughtHeart; const fy=Math.max(1,Math.round(it.fiyat*(window.AY?AY("fiyatCarpani",1):1))); b.textContent=sold?"Alındı":fy+" altın"; b.disabled=sold||ST.coins<fy;
+    b.onclick=()=>{ ST.coins-=fy; it.al(); S.item(); save(); renderShop(); }; d.append(t,b); l.append(d); }); }
 $("#shopClose").onclick=()=>{ $("#shop").classList.add("hidden"); mode="play"; };
 
 /* ================== ÇİZİM ================== */
@@ -808,7 +809,7 @@ applyUpgrades(); refreshMenu(); requestAnimationFrame(loop);
 <!-- TEST SÜRÜMÜ (2026-11-30): ayrı veritabanı (test/), gerçek veriye dokunmaz -->
 <div id="testBandi" style="position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482000;pointer-events:none;background:#f59e0b;color:#1a1200;font:800 10px/1 system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:999px;opacity:.92">TEST SÜRÜMÜ</div>
 <!-- Ortak bağlantı (Admin Paneli Adım 1): giriş ekranı, ortak hesap (Puan Tablosu/SAHA ile aynı), çevrim içi kaydı -->
-<script>window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
+<script>window.AY=function(k,d){try{var v=window.Baglanti&&Baglanti.ayar?Baglanti.ayar(k,d):d;if(typeof d==="number"){v=Number(v);return isFinite(v)?v:d}return v==null?d:v}catch(e){return d}};window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
 <script src="https://azataslan065-png.github.io/futbol-ligi/ortak/baglanti.js" charset="utf-8" data-uygulama="uyanan-savasci" data-ad="Uyanan Savaşçı" data-logo="app-icon-192.png" data-renk="#dc2626" data-surum="2026-11-30-A" defer></script>
 </body>
 </html>
